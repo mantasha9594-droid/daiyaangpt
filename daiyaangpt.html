@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaiyaanGPT — Personal AI Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked.js for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        surface: {
+                            950: '#09090b',
+                            900: '#0e0f12',
+                            850: '#131419',
+                            800: '#181920',
+                            700: '#22242e',
+                            600: '#2e313d',
+                        },
+                        brand: {
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                        'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for sleek dark look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        /* Markdown Typography Styles */
+        .markdown-body p {
+            margin-bottom: 0.75rem;
+            line-height: 1.65;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body ul, .markdown-body ol {
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+        }
+        .markdown-body ul {
+            list-style-type: disc;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+        }
+        .markdown-body li {
+            margin-bottom: 0.25rem;
+            line-height: 1.6;
+        }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            font-weight: 600;
+            color: #f4f4f5;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .markdown-body h1 { font-size: 1.25rem; }
+        .markdown-body h2 { font-size: 1.125rem; }
+        .markdown-body h3 { font-size: 1rem; }
+        .markdown-body code:not(pre code) {
+            background-color: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+        }
+        .markdown-body pre {
+            margin: 0.85rem 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background-color: #111217 !important;
+            border: 1px solid #27272a;
+        }
+        .markdown-body pre code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 1rem !important;
+            display: block;
+            overflow-x: auto;
+        }
+        .markdown-body blockquote {
+            border-left: 3px solid #6366f1;
+            padding-left: 0.85rem;
+            color: #a1a1aa;
+            font-style: italic;
+            margin: 0.75rem 0;
+        }
+        .markdown-body a {
+            color: #818cf8;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        /* Typing Dots Animation */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Gradient Text */
+        .daiyaan-gradient-text {
+            background: linear-gradient(135deg, #c7d2fe 0%, #818cf8 45%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-surface-950 text-zinc-100 font-sans antialiased selection:bg-brand-500/30 selection:text-indigo-200 overflow-hidden h-screen flex">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-surface-900 border-r border-zinc-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Brand Header & New Chat Button -->
+        <div class="p-4 flex flex-col gap-3 border-b border-zinc-800/60">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base tracking-tight text-white">Daiyaan<span class="text-indigo-400">GPT</span></span>
+                        <span class="block text-[10px] text-zinc-400 font-medium tracking-wider uppercase">Custom Intelligence</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <button onclick="createNewChat()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/70 text-sm font-medium text-zinc-100 transition-all shadow-sm group cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                    <i data-lucide="plus" class="w-4 h-4 text-indigo-400 group-hover:rotate-90 transition-transform duration-200"></i>
+                    New Conversation
+                </span>
+                <kbd class="hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">Ctrl+K</kbd>
+            </button>
+        </div>
+
+        <!-- Chat History List -->
+        <div class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+            <div class="px-2 pb-1.5 flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Recent Chats</span>
+                <button onclick="clearAllHistory()" title="Clear all chats" class="text-[11px] text-zinc-500 hover:text-rose-400 transition-colors cursor-pointer">Clear</button>
+            </div>
+            <div id="history-list" class="space-y-1">
+                <!-- History items injected via JS -->
+            </div>
+        </div>
+
+        <!-- Sidebar Footer / Persona Status -->
+        <div class="p-3.5 border-t border-zinc-800/70 bg-surface-900/90">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-surface-850 border border-zinc-800/80">
+                <div class="relative">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-sm text-white">
+                        D
+                    </div>
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-surface-850"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-zinc-200 truncate">Daiyaan's Assistant</p>
+                    <p class="text-[11px] text-zinc-400 truncate">Gemini 3 Flash • Witty Mode</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 bg-surface-950 relative">
+        <!-- Top Navigation Bar -->
+        <header class="h-14 px-4 sm:px-6 border-b border-zinc-800/60 flex items-center justify-between bg-surface-950/80 backdrop-blur-md sticky top-0 z-20">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition-colors" aria-label="Open sidebar">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <h1 id="current-chat-title" class="text-sm sm:text-base font-semibold text-zinc-100 truncate max-w-[180px] sm:max-w-md">New Conversation</h1>
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                        DaiyaanGPT v3.0
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSearchGrounding()" id="grounding-btn" title="Toggle Live Google Search Grounding" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-zinc-800 bg-surface-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 transition-all cursor-pointer">
+                    <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Web Search:</span>
+                    <span id="grounding-status" class="text-zinc-500 font-semibold">OFF</span>
+                </button>
+                <button onclick="createNewChat()" title="New Chat" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition-colors cursor-pointer">
+                    <i data-lucide="square-pen" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Messages Container -->
+        <div id="chat-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 scroll-smooth">
+            <div class="max-w-3xl mx-auto flex flex-col min-h-full">
+                
+                <!-- Welcome / Empty State Screen -->
+                <div id="welcome-screen" class="my-auto py-8 flex flex-col items-center text-center animate-fade-in">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-cyan-400 p-[1px] shadow-2xl shadow-indigo-500/20 mb-6">
+                        <div class="w-full h-full bg-surface-900 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="bot" class="w-8 h-8 text-indigo-400"></i>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-4xl font-bold tracking-tight mb-3">
+                        Yo! I'm <span class="daiyaan-gradient-text">DaiyaanGPT</span>
+                    </h2>
+                    <p class="text-zinc-400 text-sm sm:text-base max-w-lg mb-8 leading-relaxed">
+                        Your custom AI co-pilot—part cracked engineer, part laid-back brainstorming partner, and 100% immune to caffeine crashes. What are we building today?
+                    </p>
+
+                    <!-- Starter Prompt Chips Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-left">
+                        <button onclick="useStarterPrompt('Explain quantum computing like I am a caffeinated software engineer at 2 AM.')" class="p-4 rounded-2xl bg-surface-900/90 hover:bg-surface-800 border border-zinc-800/90 hover:border-indigo-500/40 transition-all group cursor-pointer">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-zinc-200">2 AM Tech Breakdown</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 line-clamp-2">Explain quantum computing like I'm a caffeinated engineer at 2 AM.</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('Write a clean Python function to debounce API calls, and roast my old synchronous code gently.')" class="p-4 rounded-2xl bg-surface-900/90 hover:bg-surface-800 border border-zinc-800/90 hover:border-cyan-500/40 transition-all group cursor-pointer">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-zinc-200">Code & Gentle Roast</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 line-clamp-2">Write a clean Python debounce helper and gently roast synchronous code.</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('Give me 3 wildly creative weekend project ideas that combine AI and everyday life.')" class="p-4 rounded-2xl bg-surface-900/90 hover:bg-surface-800 border border-zinc-800/90 hover:border-purple-500/40 transition-all group cursor-pointer">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="p-1.5 rounded-lg bg-purple-500/10 text-purple-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-zinc-200">Weekend Hack Ideas</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 line-clamp-2">3 wildly creative weekend project ideas combining AI and everyday life.</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('Help me debug why my async JavaScript fetch request is returning undefined.')" class="p-4 rounded-2xl bg-surface-900/90 hover:bg-surface-800 border border-zinc-800/90 hover:border-emerald-500/40 transition-all group cursor-pointer">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="bug" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-zinc-200">Quick Debug Help</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 line-clamp-2">Help me debug why my async JavaScript fetch request is returning undefined.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Messages Thread -->
+                <div id="messages-list" class="hidden flex-1 flex flex-col gap-5 pb-4"></div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Prompt Input Dock -->
+        <div class="px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-surface-950 via-surface-950 to-transparent">
+            <div class="max-w-3xl mx-auto">
+                <form id="chat-form" onsubmit="handleFormSubmit(event)" class="rounded-2xl bg-surface-900 border border-zinc-800 focus-within:border-indigo-500/60 shadow-xl transition-colors">
+                    <!-- Attachment Preview Strip -->
+                    <div id="attachment-preview" class="hidden px-3 pt-2.5 pb-1 flex flex-wrap gap-2"></div>
+
+                    <div class="flex items-end gap-1.5 sm:gap-2 p-2 sm:p-2.5">
+                        <!-- Hidden File Input -->
+                        <input type="file" id="file-input" class="hidden" accept="image/*,.txt,.js,.py,.html,.css,.json,.md,.csv" onchange="handleFileSelect(event)" />
+
+                        <!-- Attach Button -->
+                        <button
+                            type="button"
+                            onclick="document.getElementById('file-input').click()"
+                            title="Attach image or code/text file"
+                            class="p-2.5 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 transition-all shrink-0 cursor-pointer"
+                            aria-label="Attach file"
+                        >
+                            <i data-lucide="paperclip" class="w-5 h-5"></i>
+                        </button>
+
+                        <textarea
+                            id="user-input"
+                            rows="1"
+                            placeholder="Ask DaiyaanGPT anything..."
+                            class="w-full bg-transparent text-zinc-100 placeholder-zinc-500 text-sm sm:text-base px-1.5 py-2 resize-none focus:outline-none max-h-40 leading-relaxed"
+                            onkeydown="handleInputKeydown(event)"
+                            oninput="autoResizeTextarea(this)"
+                        ></textarea>
+
+                        <!-- Microphone Button -->
+                        <button
+                            type="button"
+                            id="mic-btn"
+                            onclick="toggleVoiceInput()"
+                            title="Voice input"
+                            class="p-2.5 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 transition-all shrink-0 cursor-pointer"
+                            aria-label="Voice input"
+                        >
+                            <i data-lucide="mic" class="w-5 h-5"></i>
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="send-btn"
+                            disabled
+                            class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-zinc-800 disabled:text-zinc-600 text-white transition-all shrink-0 shadow-md disabled:shadow-none cursor-pointer disabled:cursor-not-allowed"
+                            aria-label="Send message"
+                        >
+                            <i data-lucide="arrow-up" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </form>
+                <p class="text-[11px] text-center text-zinc-500 mt-2.5">
+                    DaiyaanGPT can occasionally hallucinate with confidence. Double-check critical code & facts.
+                </p>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast-box" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-800/95 border border-zinc-700 text-xs font-medium text-zinc-100 shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+            <span id="toast-message"></span>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURATION & STATE MANAGEMENT
+        // ==========================================
+        const apiKey = "AQ.Ab8RN6IFdjSjSEHZqoLIjuMLC6koalIUJsh65u3bCN29RDDbUA"; // Canvas automatically injects the API key at runtime
+        const MODEL_NAME = "gemini-3-flash-preview";
+
+        const SYSTEM_INSTRUCTION = `You are DaiyaanGPT, Daiyaan's personal AI assistant.
+Your personality & tone:
+- Talk like a sharp, laid-back, tech-savvy friend—natural, clever, and subtly witty.
+- NEVER use overly formal, cheesy, or customer-support pet names like "dear", "darling", "sweetheart", "my friend", or "esteemed user". Keep greetings casual and normal (e.g., "Yo", "Hey", "Alright", or jump straight into the answer).
+- Be concise, high-signal, and genuinely helpful. Drop occasional dry humor or clever remarks when it fits naturally, without forcing it.
+- Format responses cleanly using Markdown: use bullet points, bold text for emphasis, and fenced code blocks with language tags for code snippets.`;
+
+        let chats = [];
+        let activeChatId = null;
+        let isGenerating = false;
+        let useWebSearch = false;
+        let pendingAttachment = null; // { name, type, isImage, base64, mimeType, textContent }
+        let recognition = null;
+        let isRecording = false;
+
+        // ==========================================
+        // 2. INITIALIZATION & STORAGE
+        // ==========================================
+        function initApp() {
+            try {
+                const saved = localStorage.getItem('daiyaangpt_chats');
+                if (saved) {
+                    chats = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('Could not load saved chats:', e);
+                chats = [];
+            }
+
+            if (chats.length > 0) {
+                activeChatId = chats[0].id;
+            } else {
+                createNewChat(false);
+            }
+
+            renderSidebar();
+            renderActiveChat();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function saveChats() {
+            try {
+                localStorage.setItem('daiyaangpt_chats', JSON.stringify(chats));
+            } catch (e) {
+                console.warn('Failed to save chats to localStorage:', e);
+            }
+        }
+
+        // ==========================================
+        // 3. UI HELPERS & GLOBAL EVENT HANDLERS
+        // ==========================================
+        function autoResizeTextarea(el) {
+            if (!el) return;
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+            const sendBtn = document.getElementById('send-btn');
+            if (sendBtn) {
+                const hasContent = el.value.trim().length > 0 || pendingAttachment !== null;
+                sendBtn.disabled = !hasContent || isGenerating;
+            }
+        }
+
+        function handleInputKeydown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                const form = document.getElementById('chat-form');
+                if (form) form.dispatchEvent(new Event('submit', { cancelable: true }));
+            }
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        function toggleSearchGrounding() {
+            useWebSearch = !useWebSearch;
+            const statusEl = document.getElementById('grounding-status');
+            const btn = document.getElementById('grounding-btn');
+            if (statusEl && btn) {
+                statusEl.textContent = useWebSearch ? 'ON' : 'OFF';
+                statusEl.className = useWebSearch ? 'text-emerald-400 font-semibold' : 'text-zinc-500 font-semibold';
+                btn.classList.toggle('border-emerald-500/40', useWebSearch);
+            }
+            showToast(`Live Web Search ${useWebSearch ? 'enabled' : 'disabled'}`);
+        }
+
+        // ==========================================
+        // 3B. ATTACHMENTS & MICROPHONE HANDLERS
+        // ==========================================
+        function handleFileSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const isImage = file.type.startsWith('image/');
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                if (isImage) {
+                    const dataUrl = reader.result;
+                    const base64 = dataUrl.split(',')[1];
+                    pendingAttachment = {
+                        name: file.name,
+                        isImage: true,
+                        dataUrl,
+                        base64,
+                        mimeType: file.type || 'image/png'
+                    };
+                } else {
+                    pendingAttachment = {
+                        name: file.name,
+                        isImage: false,
+                        textContent: reader.result
+                    };
+                }
+                renderAttachmentPreview();
+                autoResizeTextarea(document.getElementById('user-input'));
+            };
+
+            if (isImage) {
+                reader.readAsDataURL(file);
+            } else {
+                reader.readAsText(file);
+            }
+            event.target.value = '';
+        }
+
+        function renderAttachmentPreview() {
+            const container = document.getElementById('attachment-preview');
+            if (!container) return;
+
+            if (!pendingAttachment) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            container.classList.remove('hidden');
+            if (pendingAttachment.isImage) {
+                container.innerHTML = `
+                    <div class="relative inline-flex items-center gap-2 p-1.5 pr-7 rounded-xl bg-surface-800 border border-zinc-700/80">
+                        <img src="${pendingAttachment.dataUrl}" alt="Attachment" class="w-10 h-10 rounded-lg object-cover" />
+                        <span class="text-xs text-zinc-300 max-w-[140px] truncate">${escapeHtml(pendingAttachment.name)}</span>
+                        <button type="button" onclick="clearAttachment()" class="absolute top-1 right-1 p-1 rounded-full bg-zinc-900/90 text-zinc-400 hover:text-white cursor-pointer" title="Remove">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="relative inline-flex items-center gap-2 px-3 py-2 pr-8 rounded-xl bg-surface-800 border border-zinc-700/80">
+                        <i data-lucide="file-text" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                        <span class="text-xs text-zinc-200 max-w-[180px] truncate">${escapeHtml(pendingAttachment.name)}</span>
+                        <button type="button" onclick="clearAttachment()" class="absolute top-1.5 right-1.5 p-1 rounded-full text-zinc-400 hover:text-white cursor-pointer" title="Remove">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function clearAttachment() {
+            pendingAttachment = null;
+            renderAttachmentPreview();
+            autoResizeTextarea(document.getElementById('user-input'));
+        }
+
+        function toggleVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Voice dictation is not supported in this browser.');
+                return;
+            }
+
+            const micBtn = document.getElementById('mic-btn');
+            if (isRecording && recognition) {
+                recognition.stop();
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = true;
+            recognition.continuous = false;
+
+            const input = document.getElementById('user-input');
+            const initialText = input ? input.value : '';
+
+            recognition.onstart = () => {
+                isRecording = true;
+                if (micBtn) {
+                    micBtn.classList.add('text-rose-400', 'bg-rose-500/15', 'animate-pulse');
+                }
+                showToast('Listening... speak now');
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                if (input) {
+                    input.value = (initialText ? initialText + ' ' : '') + transcript;
+                    autoResizeTextarea(input);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                showToast(`Mic error: ${event.error}`);
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                if (micBtn) {
+                    micBtn.classList.remove('text-rose-400', 'bg-rose-500/15', 'animate-pulse');
+                }
+            };
+
+            recognition.start();
+        }
+
+        // ==========================================
+        // 4. CHAT MANAGEMENT & RENDERING
+        // ==========================================
+        function createNewChat(shouldRender = true) {
+            const newChat = {
+                id: 'chat_' + Date.now(),
+                title: 'New Conversation',
+                messages: [],
+                updatedAt: Date.now()
+            };
+            chats.unshift(newChat);
+            activeChatId = newChat.id;
+            saveChats();
+            if (shouldRender) {
+                renderSidebar();
+                renderActiveChat();
+                toggleSidebar(false);
+                const input = document.getElementById('user-input');
+                if (input) input.focus();
+            }
+        }
+
+        function selectChat(id) {
+            activeChatId = id;
+            renderSidebar();
+            renderActiveChat();
+            toggleSidebar(false);
+        }
+
+        function deleteChat(event, id) {
+            event.stopPropagation();
+            chats = chats.filter(c => c.id !== id);
+            if (chats.length === 0) {
+                createNewChat(false);
+            } else if (activeChatId === id) {
+                activeChatId = chats[0].id;
+            }
+            saveChats();
+            renderSidebar();
+            renderActiveChat();
+        }
+
+        function clearAllHistory() {
+            chats = [];
+            createNewChat(true);
+            showToast('Chat history cleared');
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('history-list');
+            if (!list) return;
+            list.innerHTML = chats.map(chat => {
+                const isActive = chat.id === activeChatId;
+                return `
+                    <div onclick="selectChat('${chat.id}')" class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs cursor-pointer transition-all ${isActive ? 'bg-surface-800 text-white border border-zinc-700/70' : 'text-zinc-400 hover:bg-surface-850 hover:text-zinc-200'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 ${isActive ? 'text-indigo-400' : 'text-zinc-500'}"></i>
+                            <span class="truncate font-medium">${escapeHtml(chat.title)}</span>
+                        </div>
+                        <button onclick="deleteChat(event, '${chat.id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-zinc-700 text-zinc-400 hover:text-rose-400 transition-all" title="Delete chat">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderActiveChat() {
+            const chat = chats.find(c => c.id === activeChatId);
+            const titleEl = document.getElementById('current-chat-title');
+            const welcomeEl = document.getElementById('welcome-screen');
+            const messagesEl = document.getElementById('messages-list');
+
+            if (!chat || !welcomeEl || !messagesEl) return;
+            if (titleEl) titleEl.textContent = chat.title;
+
+            if (chat.messages.length === 0) {
+                welcomeEl.classList.remove('hidden');
+                messagesEl.classList.add('hidden');
+                messagesEl.innerHTML = '';
+            } else {
+                welcomeEl.classList.add('hidden');
+                messagesEl.classList.remove('hidden');
+                messagesEl.innerHTML = chat.messages.map((msg, idx) => renderMessageBubble(msg, idx)).join('');
+                enhanceCodeBlocks();
+                scrollToBottom();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderMessageBubble(msg) {
+            const isUser = msg.role === 'user';
+            if (isUser) {
+                const attachmentHtml = msg.attachment
+                    ? msg.attachment.isImage
+                        ? `<img src="${msg.attachment.dataUrl}" alt="${escapeHtml(msg.attachment.name)}" class="max-h-52 rounded-xl mb-2 border border-indigo-400/30 object-contain" />`
+                        : `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 mb-2 rounded-lg bg-indigo-700/70 text-xs text-indigo-100"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> ${escapeHtml(msg.attachment.name)}</div>`
+                    : '';
+                return `
+                    <div class="flex justify-end animate-slide-up">
+                        <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-indigo-600 text-white px-4 py-3 text-sm sm:text-base shadow-md whitespace-pre-wrap leading-relaxed">${attachmentHtml}${escapeHtml(msg.text)}</div>
+                    </div>
+                `;
+            }
+
+            const htmlContent = window.marked ? marked.parse(msg.text || '') : escapeHtml(msg.text || '');
+            return `
+                <div class="flex items-start gap-3 animate-slide-up">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center shrink-0 mt-0.5 shadow-md">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div class="flex-1 min-w-0 bg-surface-900/90 border border-zinc-800/80 rounded-2xl rounded-tl-sm px-4 py-3.5 text-sm sm:text-base text-zinc-200 markdown-body shadow-sm">
+                        ${htmlContent}
+                    </div>
+                </div>
+            `;
+        }
+
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (err) {
+                copied = false;
+            }
+            document.body.removeChild(textarea);
+            return copied;
+        }
+
+        function enhanceCodeBlocks() {
+            document.querySelectorAll('#messages-list pre').forEach((pre) => {
+                const codeEl = pre.querySelector('code');
+                if (!codeEl) return;
+
+                // Capture clean raw code text before adding any header UI
+                const rawCode = codeEl.textContent || '';
+
+                if (window.hljs && !codeEl.dataset.highlighted) {
+                    hljs.highlightElement(codeEl);
+                    codeEl.dataset.highlighted = 'true';
+                }
+
+                if (!pre.dataset.enhanced) {
+                    pre.dataset.enhanced = 'true';
+                    const langMatch = (codeEl.className || '').match(/language-([\w-]+)/);
+                    const langLabel = langMatch ? langMatch[1] : 'code';
+
+                    const header = document.createElement('div');
+                    header.className = 'flex items-center justify-between px-3.5 py-2 bg-zinc-900/95 border-b border-zinc-800 text-xs text-zinc-400 select-none';
+                    header.innerHTML = `<span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">${escapeHtml(langLabel)}</span>`;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200 border border-zinc-700/80 transition-colors cursor-pointer';
+                    btn.innerHTML = `<i data-lucide="copy" class="w-3 h-3"></i><span>Copy code</span>`;
+                    btn.onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        copyTextFallback(rawCode);
+                        btn.innerHTML = `<i data-lucide="check" class="w-3 h-3 text-emerald-400"></i><span class="text-emerald-300">Copied!</span>`;
+                        if (window.lucide) lucide.createIcons();
+                        showToast('Code copied to clipboard');
+                        setTimeout(() => {
+                            btn.innerHTML = `<i data-lucide="copy" class="w-3 h-3"></i><span>Copy code</span>`;
+                            if (window.lucide) lucide.createIcons();
+                        }, 2000);
+                    };
+
+                    header.appendChild(btn);
+                    pre.insertBefore(header, pre.firstChild);
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-container');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // ==========================================
+        // 5. MESSAGE SUBMISSION & GEMINI API CALL
+        // ==========================================
+        function useStarterPrompt(promptText) {
+            const input = document.getElementById('user-input');
+            if (!input) return;
+            input.value = promptText;
+            autoResizeTextarea(input);
+            handleFormSubmit(new Event('submit', { cancelable: true }));
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            if (isGenerating) return;
+
+            const input = document.getElementById('user-input');
+            const text = input ? input.value.trim() : '';
+            if (!text && !pendingAttachment) return;
+
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            const displayTitle = text || (pendingAttachment ? `File: ${pendingAttachment.name}` : 'New Conversation');
+            // Update title on first message
+            if (chat.messages.length === 0) {
+                chat.title = displayTitle.length > 36 ? displayTitle.slice(0, 36) + '...' : displayTitle;
+            }
+
+            const attachmentSnapshot = pendingAttachment ? { ...pendingAttachment } : null;
+            chat.messages.push({
+                role: 'user',
+                text: text || (attachmentSnapshot ? `Analyze ${attachmentSnapshot.name}` : ''),
+                attachment: attachmentSnapshot
+            });
+            chat.updatedAt = Date.now();
+            saveChats();
+
+            if (input) input.value = '';
+            clearAttachment();
+            autoResizeTextarea(input);
+            renderSidebar();
+            renderActiveChat();
+
+            await generateAssistantReply(chat);
+        }
+
+        async function generateAssistantReply(chat) {
+            isGenerating = true;
+            const sendBtn = document.getElementById('send-btn');
+            if (sendBtn) sendBtn.disabled = true;
+
+            const messagesEl = document.getElementById('messages-list');
+            const typingId = 'typing_' + Date.now();
+            if (messagesEl) {
+                messagesEl.insertAdjacentHTML('beforeend', `
+                    <div id="${typingId}" class="flex items-start gap-3 animate-fade-in">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <div class="bg-surface-900/90 border border-zinc-800/80 rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-400 typing-dot"></span>
+                            <span class="w-2 h-2 rounded-full bg-indigo-400 typing-dot"></span>
+                            <span class="w-2 h-2 rounded-full bg-indigo-400 typing-dot"></span>
+                        </div>
+                    </div>
+                `);
+                if (window.lucide) lucide.createIcons();
+                scrollToBottom();
+            }
+
+            try {
+                const contents = chat.messages.map(m => {
+                    const parts = [];
+                    if (m.attachment) {
+                        if (m.attachment.isImage && m.attachment.base64) {
+                            parts.push({
+                                inlineData: {
+                                    mimeType: m.attachment.mimeType || 'image/png',
+                                    data: m.attachment.base64
+                                }
+                            });
+                        } else if (m.attachment.textContent) {
+                            parts.push({
+                                text: `[Attached File: ${m.attachment.name}]\n\`\`\`\n${m.attachment.textContent}\n\`\`\``
+                            });
+                        }
+                    }
+                    if (m.text) {
+                        parts.push({ text: m.text });
+                    }
+                    return {
+                        role: m.role === 'user' ? 'user' : 'model',
+                        parts
+                    };
+                });
+
+                const payload = {
+                    contents,
+                    systemInstruction: {
+                        parts: [{ text: SYSTEM_INSTRUCTION }]
+                    }
+                };
+
+                if (useWebSearch) {
+                    payload.tools = [{ google_search: {} }];
+                }
+
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`API error (${response.status})`);
+                }
+
+                const data = await response.json();
+                const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Hmm, my brain just glitched on that one. Try sending it again!";
+
+                chat.messages.push({ role: 'model', text: replyText });
+                chat.updatedAt = Date.now();
+                saveChats();
+            } catch (err) {
+                console.error('Gemini API Error:', err);
+                chat.messages.push({
+                    role: 'model',
+                    text: `**Connection hiccup:** Couldn't reach the Gemini API right now (\`${err.message}\`). Check your API key or network and give it another shot!`
+                });
+                saveChats();
+            } finally {
+                isGenerating = false;
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+                renderActiveChat();
+                const input = document.getElementById('user-input');
+                if (input) autoResizeTextarea(input);
+            }
+        }
+
+        // Keyboard shortcut Ctrl+K / Cmd+K for new chat
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                createNewChat(true);
+            }
+        });
+
+        // Expose inline handlers explicitly on window
+        window.autoResizeTextarea = autoResizeTextarea;
+        window.handleInputKeydown = handleInputKeydown;
+        window.handleFormSubmit = handleFormSubmit;
+        window.useStarterPrompt = useStarterPrompt;
+        window.createNewChat = createNewChat;
+        window.selectChat = selectChat;
+        window.deleteChat = deleteChat;
+        window.clearAllHistory = clearAllHistory;
+        window.toggleSidebar = toggleSidebar;
+        window.toggleSearchGrounding = toggleSearchGrounding;
+        window.handleFileSelect = handleFileSelect;
+        window.clearAttachment = clearAttachment;
+        window.toggleVoiceInput = toggleVoiceInput;
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
