@@ -9,25 +9,35 @@ workflows:
     scripts:
       - name: Wrap HTML with Capacitor iOS
         script: |
+          set -e
           mkdir -p www
-          cp index.html www/index.html
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "daiyaangpt.html" ]; then
+            cp daiyaangpt.html www/index.html
+          else
+            HTML_FILE=$(find . -maxdepth 2 -name "*.html" ! -path "./www/*" | head -n 1)
+            cp "$HTML_FILE" www/index.html
+          fi
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
           npx cap init "DaiyaanGPT" "com.daiyaangpt.app" --web-dir www
           npx cap add ios
       - name: Build unsigned iOS app and package IPA
         script: |
+          set -e
           cd ios/App
           xcodebuild -project App.xcodeproj \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             build
           mkdir -p Payload
-          cp -r build/Release-iphoneos/App.app Payload/
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
           zip -r DaiyaanGPT.ipa Payload
     artifacts:
       - ios/App/DaiyaanGPT.ipa
