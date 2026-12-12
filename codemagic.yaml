@@ -27,7 +27,7 @@ workflows:
           npx cap sync ios
       - name: Build unsigned iOS app and package IPA
         script: |
-          set -e
+          set -eo pipefail
           cd ios/App
           if [ -f "Podfile" ]; then
             pod install
@@ -60,6 +60,8 @@ workflows:
               build | tee xcodebuild.log
           fi
           APP_PATH=$(find build -name "App.app" -type d | head -n 1)
+          echo "Found App.app at: $APP_PATH"
+          test -n "$APP_PATH"
           mkdir -p Payload
           cp -r "$APP_PATH" Payload/
           zip -r DaiyaanGPT.ipa Payload
