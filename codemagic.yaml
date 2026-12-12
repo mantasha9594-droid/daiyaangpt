@@ -39,10 +39,12 @@ workflows:
               -sdk iphoneos \
               -destination "generic/platform=iOS" \
               -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO \
               CODE_SIGN_IDENTITY="" \
               CODE_SIGNING_REQUIRED=NO \
-              build
+              CODE_SIGNING_ALLOWED=NO \
+              DEVELOPMENT_TEAM="" \
+              PROVISIONING_PROFILE_SPECIFIER="" \
+              build | tee xcodebuild.log
           else
             xcodebuild -project App.xcodeproj \
               -scheme App \
@@ -50,10 +52,12 @@ workflows:
               -sdk iphoneos \
               -destination "generic/platform=iOS" \
               -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO \
               CODE_SIGN_IDENTITY="" \
               CODE_SIGNING_REQUIRED=NO \
-              build
+              CODE_SIGNING_ALLOWED=NO \
+              DEVELOPMENT_TEAM="" \
+              PROVISIONING_PROFILE_SPECIFIER="" \
+              build | tee xcodebuild.log
           fi
           APP_PATH=$(find build -name "App.app" -type d | head -n 1)
           mkdir -p Payload
