@@ -1,0 +1,33 @@
+workflows:
+  ios-capacitor-build:
+    name: DaiyaanGPT iOS Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 20
+      xcode: latest
+    scripts:
+      - name: Wrap HTML with Capacitor iOS
+        script: |
+          mkdir -p www
+          cp index.html www/index.html
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap init "DaiyaanGPT" "com.daiyaangpt.app" --web-dir www
+          npx cap add ios
+      - name: Build unsigned iOS app and package IPA
+        script: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/App.app Payload/
+          zip -r DaiyaanGPT.ipa Payload
+    artifacts:
+      - ios/App/DaiyaanGPT.ipa
