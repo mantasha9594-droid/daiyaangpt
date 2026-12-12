@@ -6,6 +6,7 @@ workflows:
     environment:
       node: 20
       xcode: latest
+      cocoapods: default
     scripts:
       - name: Wrap HTML with Capacitor iOS
         script: |
@@ -23,15 +24,20 @@ workflows:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
           npx cap init "DaiyaanGPT" "com.daiyaangpt.app" --web-dir www
           npx cap add ios
+          npx cap sync ios
       - name: Build unsigned iOS app and package IPA
         script: |
           set -e
           cd ios/App
+          if [ -f "Podfile" ]; then
+            pod install
+          fi
           if [ -d "App.xcworkspace" ]; then
             xcodebuild -workspace App.xcworkspace \
               -scheme App \
               -configuration Release \
               -sdk iphoneos \
+              -destination "generic/platform=iOS" \
               -derivedDataPath build \
               CODE_SIGNING_ALLOWED=NO \
               CODE_SIGN_IDENTITY="" \
@@ -42,6 +48,7 @@ workflows:
               -scheme App \
               -configuration Release \
               -sdk iphoneos \
+              -destination "generic/platform=iOS" \
               -derivedDataPath build \
               CODE_SIGNING_ALLOWED=NO \
               CODE_SIGN_IDENTITY="" \
